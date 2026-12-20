@@ -1,0 +1,60 @@
+.microphone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.75rem;
+    height: 3.75rem;
+    border: none;
+    border-radius: 9999px;
+    background: #2563eb;
+    color: #ffffff;
+    cursor: pointer;
+    flex-shrink: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.2s ease;
+    will-change: transform;
+
+    &:hover:not(:disabled):not(.listening) {
+        transform: scale(1.1);
+    }
+
+    &.listening {
+        background: #dc2626;
+        transform: scale(1.45);
+        box-shadow:
+            0 10px 25px rgba(220, 38, 38, 0.35),
+            0 0 0 0 rgba(220, 38, 38, 0.5);
+        animation: mic-pulse 1.5s infinite;
+    }
+
+    &.processing,
+    &:disabled {
+        background: #94a3b8;
+        transform: scale(1);
+        opacity: 0.65;
+        cursor: not-allowed;
+        box-shadow: none;
+        animation: none;
+    }
+}
+
+@keyframes mic-pulse {
+    0% {
+        box-shadow:
+            0 10px 25px rgba(220, 38, 38, 0.35),
+            0 0 0 0 rgba(220, 38, 38, 0.5);
+    }
+    70% {
+        box-shadow:
+            0 10px 25px rgba(220, 38, 38, 0.35),
+            0 0 0 16px rgba(220, 38, 38, 0);
+    }
+    100% {
+        box-shadow:
+            0 10px 25px rgba(220, 38, 38, 0.35),
+            0 0 0 0 rgba(220, 38, 38, 0);
+    }
+}
