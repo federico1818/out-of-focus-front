@@ -1,0 +1,14 @@
+<form class="form" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <input
+        type="text"
+        formControlName="roomCode"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+        maxlength="8"
+    />
+
+    <button type="submit" [disabled]="form.invalid">
+        Unirse
+    </button>
+</form>
