@@ -1,12 +1,13 @@
-import { Component } from '@angular/core'
+import { Component, signal } from '@angular/core'
 import { RouterOutlet } from '@angular/router'
-import { Microphone } from './shared/components/microphone/microphone'
 
 @Component({
-    imports: [RouterOutlet, Microphone],
+    imports: [RouterOutlet],
     selector: 'app-root',
     styleUrl: './app.css',
     templateUrl: './app.html',
 })
 
-export class App {}
+export class App {
+    protected readonly title = signal('out-of-focus-front')
+}
