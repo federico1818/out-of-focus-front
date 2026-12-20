@@ -9,10 +9,10 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 })
 
 export class JoinFormComponent {
-    public readonly joinSubmit = output<string>()
+    public readonly submitted = output<string>()
 
     protected readonly form = new FormGroup({
-        roomCode: new FormControl('', {
+        code: new FormControl('', {
             nonNullable: true,
             validators: [
                 Validators.required,
@@ -29,6 +29,6 @@ export class JoinFormComponent {
             return
         }
 
-        this.joinSubmit.emit(this.form.controls.roomCode.value)
+        this.submitted.emit(this.form.controls.code.value)
     }
 }
