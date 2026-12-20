@@ -1,11 +1,10 @@
 .microphone {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
-    width: 3.75rem;
-    height: 3.75rem;
-    border: none;
-    border-radius: 9999px;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
     background: #2563eb;
     color: #ffffff;
     cursor: pointer;
@@ -27,7 +26,7 @@
         box-shadow:
             0 10px 25px rgba(220, 38, 38, 0.35),
             0 0 0 0 rgba(220, 38, 38, 0.5);
-        animation: mic-pulse 1.5s infinite;
+        animation: mic-pulse 1.2s infinite;
     }
 
     &.processing,
