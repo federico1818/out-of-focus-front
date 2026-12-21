@@ -1,1 +1,5 @@
-<main class="admin-page"></main>
+@if (url()) {
+    <a [href]="url()">
+        Iniciar sesión
+    </a>
+}
