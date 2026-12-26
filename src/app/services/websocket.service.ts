@@ -1,53 +1,65 @@
 import { Injectable, OnDestroy, signal } from '@angular/core'
+import { io, type Socket } from 'socket.io-client'
 import { environment } from '../../environments/environment'
 import { ConnectionState } from '../models/connection-state'
 
 @Injectable({
     providedIn: 'root',
 })
-
 export class WebSocketService implements OnDestroy {
-    private socket: WebSocket | null = null
+    private socket: Socket | null = null
     private readonly connectionState = signal<ConnectionState>(ConnectionState.DISCONNECTED)
 
     public readonly state = this.connectionState.asReadonly()
 
-    public connect(url: string = environment.wsUrl): void {
-        if (
-            this.socket &&
-            (this.socket.readyState === WebSocket.OPEN ||
-                this.socket.readyState === WebSocket.CONNECTING)
-        ) {
+    public connect(url: string = environment.apiUrl, path: string = environment.wsPath): void {
+        if (this.socket?.connected || this.socket?.active) {
             return
         }
 
         this.connectionState.set(ConnectionState.CONNECTING)
 
-        const socket = new WebSocket(url)
+        const socket = io(url, {
+            path,
+            withCredentials: true,
+        })
         this.socket = socket
 
-        socket.addEventListener('open', () => {
+        socket.on('connect', () => {
             this.connectionState.set(ConnectionState.CONNECTED)
         })
 
-        socket.addEventListener('close', () => {
-            if (this.socket === socket) {
-                this.socket = null
-            }
+        socket.on('disconnect', () => {
             this.connectionState.set(ConnectionState.DISCONNECTED)
         })
 
-        socket.addEventListener('error', () => {
+        socket.on('connect_error', () => {
             this.connectionState.set(ConnectionState.ERROR)
         })
     }
 
-    public send(payload: unknown): void {
-        if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
+    public emit(event: string, payload?: unknown): void {
+        if (!this.socket?.connected) {
             return
         }
 
-        this.socket.send(JSON.stringify(payload))
+        this.socket.emit(event, payload)
+    }
+
+    public on<T = unknown>(event: string, handler: (data: T) => void): void {
+        this.socket?.on(event, handler)
+    }
+
+    public off<T = unknown>(event: string, handler?: (data: T) => void): void {
+        if (!this.socket) {
+            return
+        }
+
+        if (handler) {
+            this.socket.off(event, handler)
+        } else {
+            this.socket.off(event)
+        }
     }
 
     public disconnect(): void {
@@ -55,8 +67,9 @@ export class WebSocketService implements OnDestroy {
             return
         }
 
-        this.socket.close()
+        this.socket.disconnect()
         this.socket = null
+        this.connectionState.set(ConnectionState.DISCONNECTED)
     }
 
     public ngOnDestroy(): void {
