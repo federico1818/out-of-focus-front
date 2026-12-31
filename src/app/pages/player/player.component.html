@@ -1,0 +1,101 @@
+<main>
+    <section class="panel stack">
+        @if (g.room(); as r) {
+            <small>SALA · {{ r.code }}</small>
+            @if (r.phase === 'waiting') {
+                @if (!g.me()) {
+                    <app-player-form />
+                } @else {
+                    <h1>¡Ya estás dentro!</h1>
+                    <p>Esperando el comienzo…</p>
+                    <small>Tocá a otro jugador para tirarle pochoclos en la pantalla grande.</small>
+                    <div class="row">
+                        @for (p of r.players; track p.id) {
+                            <button
+                                class="secondary"
+                                [disabled]="p.id === g.me()"
+                                (click)="g.send('pop', { target: p.id })"
+                            >
+                                <i [style.background]="colors[p.avatar]"></i>{{ p.nickname }}
+                            </button>
+                        }
+                    </div>
+                }
+            } @else if (!g.me()) {
+                <p>La partida ya empezó.</p>
+                <a href="/">Volver al cine</a>
+            } @else if (r.phase === 'finished') {
+                <h1>
+                    {{
+                        g.winners().length > 1
+                            ? '¡Empate!'
+                            : '¡Ganó ' + g.winners()[0]?.nickname + '!'
+                    }}
+                </h1>
+            } @else if (r.phase === 'exhausted') {
+                <p>Sin imágenes disponibles.</p>
+            } @else if (r.phase === 'reveal') {
+                <h1>{{ r.answer }}</h1>
+                <p>{{ r.winner ? '¡Acertó ' + g.name(r.winner) + '!' : 'Nadie acertó' }}</p>
+            } @else if (r.phase === 'playing') {
+                @if (r.active === g.me()) {
+                    <h1>¡Tu turno!</h1>
+                    <button
+                        class="action"
+                        [class.live]="mic.pressed()"
+                        aria-label="Micrófono"
+                        (contextmenu)="$event.preventDefault()"
+                        (pointerdown)="mic.press($event)"
+                        (lostpointercapture)="mic.release()"
+                        (pointerup)="mic.release()"
+                        (pointercancel)="mic.release()"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="48%"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            fill="none"
+                        >
+                            <rect x="9" y="2" width="6" height="13" rx="3" fill="currentColor" />
+                            <path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8" />
+                        </svg>
+                    </button>
+                    <p>
+                        {{ mic.pressed() ? 'Soltá para enviar' : 'Mantené presionado para hablar' }}
+                    </p>
+                } @else {
+                    <h2>Turno de {{ g.name(r.active) }}</h2>
+                    <button
+                        class="action"
+                        [disabled]="r.bonus || r.queue.includes(g.me())"
+                        (click)="g.send('raise')"
+                        aria-label="Levantar la mano"
+                    >
+                        ✋
+                    </button>
+                    <p>
+                        {{
+                            r.queue.includes(g.me())
+                                ? 'En espera · ' + (r.queue.indexOf(g.me()) + 1)
+                                : r.bonus
+                                  ? 'Esperá al próximo turno'
+                                  : 'Levantá la mano'
+                        }}
+                    </p>
+                }
+                <b>{{ r.seconds }} s</b>
+            } @else {
+                <h2>{{ r.phase === 'loading' ? 'Se abre el telón…' : 'Revisando respuesta…' }}</h2>
+            }
+        } @else if (g.error()) {
+            <a href="/">Volver al cine</a>
+        } @else {
+            Conectando…
+        }
+        @if (g.error()) {
+            <p class="error">{{ g.error() }}</p>
+        }
+    </section>
+</main>

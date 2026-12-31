@@ -1,3 +1,4 @@
-<main class="join-page">
-    <app-join-form (submitted)="onSubmit($event)" />
-</main>
+<section class="entrance">
+    <img src="cinema.png" alt="Out of Focus" fetchpriority="high" />
+    <app-join-form (submitted)="enter($event)" [error]="game.error()" />
+</section>

@@ -1,16 +1,15 @@
-import { Service, inject } from '@angular/core'
-import { WebSocketService } from './websocket.service'
+import { inject, Injectable } from '@angular/core'
+import { Game } from './game.service'
+import { Room } from '../core/Room'
 
-export interface CreateRoomResponse {
-    code: string
-}
-
-@Service()
+@Injectable()
 export class RoomService {
-    private readonly webSocket = inject(WebSocketService)
-
-    public async create(): Promise<string> {
-        const result = await this.webSocket.request<CreateRoomResponse>('rooms.create')
-        return result.code
+    private game = inject(Game)
+    async create(options: object) {
+        const r = await this.game.send<Room>('create', options)
+        if (!r) return
+        this.game.code = r.code
+        localStorage.setItem('admin-room', r.code)
+        this.game.room.set(r)
     }
 }

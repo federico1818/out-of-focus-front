@@ -1,9 +1,66 @@
-@if (isAdmin()) {
-    <button type="button" (click)="createRoom()">
-        Crear sala
-    </button>
-} @else if (url()) {
-    <a [href]="url()">
-        Iniciar sesión
-    </a>
-}
+<main>
+    <section class="panel stack">
+        @if (!ready()) {
+            <button (click)="login()">Ingresar con Google</button>
+        } @else if (g.room(); as r) {
+            <a [href]="'/' + r.code" target="_blank">Sala {{ r.code }} ↗</a>
+            <div class="row">
+                @for (p of r.players; track p.id) {
+                    <span
+                        >{{ p.nickname }} {{ p.online ? '' : '○' }} <b>{{ p.points }}</b></span
+                    >
+                }
+            </div>
+            @if (r.phase === 'waiting') {
+                <button [disabled]="!r.players.length" (click)="g.send('start')">
+                    Comenzar juego
+                </button>
+            } @else if (r.phase === 'finished') {
+                <h1>¡Fin del juego!</h1>
+            } @else if (r.phase === 'exhausted') {
+                <p>Sin imágenes disponibles.</p>
+            } @else if (r.phase === 'loading') {
+                <p>Preparando imagen…</p>
+            } @else {
+                <h2>Ronda {{ r.round }} / {{ r.rounds }} · {{ r.seconds }} s</h2>
+                @if (r.answer) {
+                    <h1>{{ r.answer }}</h1>
+                    @for (a of r.attempts; track a.id; let i = $index) {
+                        <p>
+                            {{ g.name(a.id) }} · {{ a.transcript || 'Sin audio' }} ·
+                            {{ a.score }} pts
+                        </p>
+                        <div class="row">
+                            @for (value of [0, a.possible - 0.25, a.possible]; track value) {
+                                <button
+                                    class="score"
+                                    (click)="g.send('award', { attempt: i, value })"
+                                >
+                                    {{ value || (i ? -0.5 : 0) }}
+                                </button>
+                            }
+                        </div>
+                    }
+                } @else {
+                    <h1>{{ g.name(r.active) }}</h1>
+                    <p>{{ r.transcript || 'Esperando respuesta…' }}</p>
+                    <small>Asignar puntaje manualmente</small>
+                    <div class="row">
+                        @for (value of [0, r.possible - 0.25, r.possible]; track value) {
+                            <button class="score" (click)="g.send('award', { value })">
+                                {{ value || (r.bonus ? -0.5 : 0) }}
+                            </button>
+                        }
+                    </div>
+                }
+            }
+            <button class="secondary" (click)="remove()">Finalizar y borrar sala</button>
+        } @else {
+            <h1>Nueva sala</h1>
+            <app-create-form (submitted)="rooms.create($event)" />
+        }
+        @if (g.error()) {
+            <p class="error">{{ g.error() }}</p>
+        }
+    </section>
+</main>

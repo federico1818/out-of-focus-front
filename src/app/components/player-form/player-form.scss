@@ -1,0 +1,37 @@
+.stage {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: radial-gradient(ellipse, #99609c, transparent 70%);
+}
+.stage button {
+    font-size: 32px;
+    padding: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+}
+canvas {
+    width: min(55vw, 31svh);
+    aspect-ratio: 1;
+    cursor: pointer;
+}
+.palette {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 8px;
+}
+.palette button {
+    border-radius: 50%;
+    padding: 0;
+    aspect-ratio: 1;
+    border: 0;
+    box-shadow: inset 0 -4px #0002;
+}
+.palette .selected {
+    outline: 3px solid white;
+    outline-offset: 2px;
+}
+.palette button:disabled {
+    opacity: 0.15;
+}

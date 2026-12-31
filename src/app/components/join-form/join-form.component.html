@@ -1,14 +1,24 @@
-<form class="form" [formGroup]="form" (ngSubmit)="onSubmit()">
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <label for="code"><span>★</span> Código de sala <span>★</span></label>
     <input
+        id="code"
         type="text"
-        formControlName="code"
+        placeholder="XXXXXXXX"
+        maxlength="8"
         autocomplete="off"
         autocapitalize="characters"
         spellcheck="false"
-        maxlength="8"
+        formControlName="code"
     />
-
-    <button type="submit" [disabled]="form.invalid">
-        Unirse
+    <button type="submit">
+        Ingresar
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z" />
+        </svg>
     </button>
+    @if (form.invalid && form.touched) {
+        <p role="alert">Ingresá 8 letras o números.</p>
+    } @else if (error()) {
+        <p role="alert">{{ error() }}</p>
+    }
 </form>

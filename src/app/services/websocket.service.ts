@@ -53,13 +53,13 @@ export class WebSocketService implements OnDestroy {
 
     public async request<TData>(event: string, payload?: unknown): Promise<TData> {
         if (!this.socket?.connected) {
-            throw new Error('WebSocket is not connected')
+            throw new Error('Sin conexión con el servidor')
         }
 
         const response = (
             payload === undefined
-                ? await this.socket.emitWithAck(event)
-                : await this.socket.emitWithAck(event, payload)
+                ? await this.socket.timeout(12000).emitWithAck(event)
+                : await this.socket.timeout(12000).emitWithAck(event, payload)
         ) as SocketResponse<TData>
 
         if (!response.ok) {

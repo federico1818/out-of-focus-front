@@ -1,59 +1,13 @@
-# OutOfFocusFront
+# Out of Focus · cliente
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+Usá Node 24, `npm ci` y `npm start`. El servidor Angular redirige `/auth` y `/ws` al backend de Docker o a localhost en el puerto 3000. Se puede cambiar con `API_TARGET`. En producción, configurá el mismo proxy con soporte WebSocket y devolvé `index.html` para las rutas de Angular.
 
-## Development server
+1. En [administración](http://localhost:4200/admin), iniciá sesión con Google, elegí rondas y categorías y creá una sala.
+2. Abrí el enlace del código en la TV. El cine y el selector requieren WebGL 2.
+3. Cada jugador abre la [entrada](http://localhost:4200/), escribe el código y elige apodo y personaje. El acceso se guarda en esa pestaña para poder reconectar.
+4. Iniciá el juego desde administración cuando todos estén sentados. Para responder, mantené apretado el micrófono y soltá al terminar. Si se abre el permiso del navegador, aceptalo y volvé a presionar. La mano reserva un lugar en la cola.
+5. El admin puede corregir puntos durante el turno y después de la revelación. Al terminar, el botón de finalizar borra la sala.
 
-To start a local development server, run:
+El navegador requiere un origen seguro para el micrófono. Para jugar desde celulares usá una URL HTTPS con certificado confiable y acceso al servidor. Localhost sirve para probar desde el mismo equipo. En desarrollo se puede usar `npm start -- --host 0.0.0.0 --ssl --ssl-cert ruta.crt --ssl-key ruta.key` con un certificado válido para el host de la red. Ajustá las URLs de OAuth y los orígenes del backend al entorno correspondiente.
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Usá `npm run build` para producción y `npm test -- --watch=false` para las pruebas.

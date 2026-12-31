@@ -1,8 +1,8 @@
-.admin-page {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    padding: 1.5rem;
-    box-sizing: border-box;
+main {
+    background:
+        linear-gradient(#0f062799, #0d0523e8),
+        url(/cinema.png) center/cover;
+}
+.score {
+    padding: 0.5em 0.8em;
 }

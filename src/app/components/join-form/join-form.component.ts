@@ -1,4 +1,4 @@
-import { Component, output } from '@angular/core'
+import { Component, input, output } from '@angular/core'
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 
 @Component({
@@ -7,8 +7,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
     styleUrl: './join-form.scss',
     templateUrl: './join-form.component.html',
 })
-
 export class JoinFormComponent {
+    readonly error = input('')
     public readonly submitted = output<string>()
 
     protected readonly form = new FormGroup({

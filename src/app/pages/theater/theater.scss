@@ -1,0 +1,116 @@
+canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+}
+section,
+.info,
+.clock,
+.tag,
+.caption {
+    position: fixed;
+    background: #170f2aec;
+    border: 2px solid #ffca61;
+    box-shadow: 0 4px 14px #10051a88;
+    border-radius: 1em;
+    font: 600 2.6vmin Fredoka;
+    padding: 0.36em 0.8em;
+}
+section {
+    left: 50%;
+    top: 36%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(#600f29cc, #340c27f5);
+    padding: 4vmin 6vmin;
+    max-height: 55vh;
+    overflow: auto;
+}
+h1 {
+    font-size: clamp(2rem, 8vw, 13vh);
+    letter-spacing: 0.04em;
+    text-shadow:
+        0 0.05em #9a3418,
+        0 0.1em #2a071a;
+}
+small {
+    font-size: 3vmin;
+    letter-spacing: 0.22em;
+}
+p {
+    font-size: 3.4vmin;
+    margin: 1em 0;
+}
+.info,
+.clock {
+    top: 2%;
+    left: 1%;
+}
+.clock {
+    left: auto;
+    right: 1%;
+    font-size: 4vmin;
+    color: #ffda60;
+}
+.caption {
+    left: 50%;
+    top: 54%;
+    transform: translateX(-50%);
+    font-size: 3.3vmin;
+    max-width: 80vw;
+    max-height: 10vh;
+    overflow: hidden;
+}
+.tag {
+    transform: translateX(-50%);
+    font-size: min(1.16vw, 2.25vh);
+    display: flex;
+    align-items: center;
+    gap: 0.32em;
+    max-width: 9.95vw;
+    transition: top 0.3s;
+    white-space: nowrap;
+    padding: 0.18em 0.44em;
+    border-width: 1px;
+}
+.tag span {
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+.active {
+    background: #ffcf41;
+    color: #41182a;
+    box-shadow: 0 0 16px #ffca49;
+}
+.active b {
+    color: #731728;
+    text-shadow: none;
+}
+.active:after {
+    content: '▼';
+    position: absolute;
+    color: #ffcf41;
+    top: 94%;
+    left: 42%;
+}
+strong,
+em {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 100%;
+    padding: 0 0.25em;
+    background: #1a102d;
+    border-radius: 1em;
+}
+em {
+    background: none;
+    top: 220%;
+    animation: cry 1.1s infinite;
+}
+@keyframes cry {
+    to {
+        transform: translate(-50%, 3vh);
+        opacity: 0;
+    }
+}

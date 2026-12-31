@@ -1,0 +1,31 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="submit()">
+    <h2>Elegí tu personaje</h2>
+    <div class="stage">
+        <button type="button" aria-label="Anterior" (click)="move(-1)">‹</button>
+        <canvas #preview (click)="move(1)"></canvas>
+        <button type="button" aria-label="Siguiente" (click)="move(1)">›</button>
+    </div>
+    <div class="palette">
+        @for (color of colors; track $index) {
+            <button
+                type="button"
+                [attr.aria-label]="'Personaje ' + ($index + 1)"
+                [class.selected]="avatar() === $index"
+                [disabled]="used($index)"
+                [style.background]="color"
+                (click)="avatar.set($index)"
+            ></button>
+        }
+    </div>
+    <input
+        formControlName="name"
+        placeholder="Tu apodo"
+        aria-label="Tu apodo"
+        maxlength="14"
+        autocomplete="off"
+    />
+    @if (form.controls.name.dirty && form.invalid) {
+        <small>Empezá con una letra. Podés usar letras, números, espacios, - y _.</small>
+    }
+    <button [disabled]="form.invalid || used(avatar())">Ocupar mi butaca</button>
+</form>

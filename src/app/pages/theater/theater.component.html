@@ -1,0 +1,52 @@
+<canvas #screen></canvas>
+@if (g.room(); as r) {
+    @if (r.phase === 'waiting') {
+        <section>
+            <small>OUT OF FOCUS</small>
+            <h1>{{ r.code }}</h1>
+            <p>Ingresá el código en tu celular</p>
+            <b>{{ r.players.length }} / 20 en sala</b>
+        </section>
+    } @else if (r.phase === 'finished') {
+        <section>
+            <small>{{ g.winners().length > 1 ? 'EMPATE' : '¡GANÓ!' }}</small>
+            @for (p of g.winners(); track p.id) {
+                <h1 [style.font-size.vmin]="g.winners().length > 1 ? 42 / g.winners().length : 11">
+                    {{ p.nickname }}
+                </h1>
+            }
+        </section>
+    } @else if (r.phase === 'exhausted') {
+        <section>No quedan imágenes disponibles.</section>
+    } @else if (r.active) {
+        <div class="info">{{ g.categories[r.category] }} · {{ r.round }} / {{ r.rounds }}</div>
+        <div class="clock">{{ r.seconds }} s</div>
+        @if (r.answer || r.transcript) {
+            <div class="caption">{{ r.answer || r.transcript }}</div>
+        }
+    }
+    @for (p of r.players; track p.id; let i = $index) {
+        @let spot = pos(i, r.players.length);
+        <div
+            class="tag"
+            [style.left.%]="spot.x"
+            [style.top.%]="
+                spot.y -
+                (spot.rows === 1 ? 16 : 11) -
+                (p.id === r.winner || (r.phase === 'finished' && g.winners().includes(p)) ? 7 : 0)
+            "
+            [class.active]="r.active === p.id || p.id === r.winner"
+        >
+            @if (r.queue.includes(p.id)) {
+                <strong>✋ {{ r.queue.indexOf(p.id) + 1 }}</strong>
+            }
+            <span>{{ p.nickname }}</span> <b>{{ p.points }}</b>
+            @if (r.phase === 'finished' && !g.winners().includes(p)) {
+                <em>💧</em>
+            }
+        </div>
+    }
+}
+@if (g.error()) {
+    <section class="error">{{ g.error() }} <a href="/">Volver</a></section>
+}

@@ -1,0 +1,19 @@
+<form
+    class="stack"
+    [formGroup]="form"
+    (ngSubmit)="form.valid && submitted.emit(form.getRawValue())"
+>
+    <label>Rondas <input type="number" min="1" max="250" formControlName="rounds" /></label>
+    <div>Categorías</div>
+    @for (choice of choices; track choice[0]) {
+        <button
+            type="button"
+            [class.secondary]="!form.controls.categories.value.includes(choice[0])"
+            [attr.aria-pressed]="form.controls.categories.value.includes(choice[0])"
+            (click)="toggle(choice[0])"
+        >
+            {{ choice[1] }}
+        </button>
+    }
+    <button type="submit" [disabled]="form.invalid">Crear sala</button>
+</form>

@@ -1,0 +1,21 @@
+.action {
+    border-radius: 50%;
+    width: min(60vw, 250px);
+    aspect-ratio: 1;
+    justify-self: center;
+    padding: 0;
+    font-size: 6rem;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+.live {
+    background: #ee3c5f;
+    color: white;
+    box-shadow: 0 0 45px #ff4666;
+}
+i {
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+}
