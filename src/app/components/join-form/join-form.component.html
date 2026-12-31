@@ -1,14 +1,48 @@
-<form class="form" [formGroup]="form" (ngSubmit)="onSubmit()">
+<form class="join-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <label class="join-form__label" for="room-code-input">
+        Código de sala
+    </label>
+
     <input
+        id="room-code-input"
+        class="join-form__input"
         type="text"
         formControlName="code"
+        placeholder="EJ: A1B2C3D4"
         autocomplete="off"
         autocapitalize="characters"
         spellcheck="false"
         maxlength="8"
+        (input)="onInput($event)"
     />
 
-    <button type="submit" [disabled]="form.invalid">
-        Unirse
+    @if (form.controls.code.touched && form.controls.code.invalid) {
+        <p class="join-form__error" role="alert">
+            @if (form.controls.code.hasError('required')) {
+                Ingresá el código de la sala.
+            } @else if (form.controls.code.hasError('minlength') || form.controls.code.hasError('maxlength')) {
+                El código debe tener exactamente 8 caracteres.
+            } @else if (form.controls.code.hasError('pattern')) {
+                Solo letras y números sin espacios.
+            }
+        </p>
+    }
+
+    @if (errorMessage()) {
+        <p class="join-form__error" role="alert">
+            {{ errorMessage() }}
+        </p>
+    }
+
+    <button
+        class="join-form__submit"
+        type="submit"
+        [disabled]="form.invalid || loading()"
+    >
+        @if (loading()) {
+            Verificando...
+        } @else {
+            Ingresar
+        }
     </button>
 </form>

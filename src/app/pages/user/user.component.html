@@ -1,0 +1,146 @@
+<main class="user-page">
+    @if (!playerId()) {
+        <section class="selector-card">
+            <span class="room-pill">SALA {{ roomCode() }}</span>
+            <h1 class="selector-title">Elegí tu personaje</h1>
+
+            <div class="selector-stage">
+                <button
+                    type="button"
+                    class="nav-arrow"
+                    aria-label="Personaje anterior"
+                    (click)="previousCharacter()"
+                >
+                    ‹
+                </button>
+
+                <canvas #previewCanvas class="preview-canvas"></canvas>
+
+                <button
+                    type="button"
+                    class="nav-arrow"
+                    aria-label="Siguiente personaje"
+                    (click)="nextCharacter()"
+                >
+                    ›
+                </button>
+            </div>
+
+            <div class="character-meta">
+                <strong>{{ selectedPreset().name }}</strong>
+                <span>{{ selectedCharacterId() + 1 }} / {{ totalCharacters }}</span>
+            </div>
+
+            <app-character-join-form
+                [loading]="joining()"
+                [errorMessage]="errorMessage()"
+                (submitted)="onJoinSubmitted($event)"
+            />
+        </section>
+    } @else if (room()?.status === GameStatus.WAITING) {
+        <section class="lobby-card">
+            <span class="room-pill">SALA {{ roomCode() }}</span>
+            <h1 class="lobby-title">Esperando que comience la función...</h1>
+            <p class="lobby-subtitle">
+                Tocá a otro jugador para tirarle pochoclos en la pantalla grande 🍿
+            </p>
+
+            @if (popcornFeedback()) {
+                <p class="popcorn-toast">{{ popcornFeedback() }}</p>
+            }
+
+            <div class="compact-players">
+                @if (myPlayer()) {
+                    <div class="player-chip player-chip--me">
+                        <span class="player-chip__name">{{ myPlayer()!.nickname }} (Vos)</span>
+                        <span class="player-chip__char">
+                            {{ getCharacterName(myPlayer()!.characterId) }}
+                        </span>
+                    </div>
+                }
+
+                @for (player of otherPlayers(); track player.id) {
+                    <button
+                        type="button"
+                        class="player-chip player-chip--target"
+                        (click)="throwPopcornAt(player.id, player.nickname)"
+                    >
+                        <span class="player-chip__name">{{ player.nickname }}</span>
+                        <span class="player-chip__action">🍿 Tirar pochoclo</span>
+                    </button>
+                }
+            </div>
+        </section>
+    } @else if (room()?.status === GameStatus.PLAYING) {
+        <section class="play-controller">
+            @if (isMyTurn()) {
+                <div class="controller-slot">
+                    <span class="turn-badge turn-badge--active">¡ES TU TURNO!</span>
+                    @if (room()?.turn) {
+                        <span class="turn-timer">{{ room()!.turn!.remainingSeconds }}s</span>
+                    }
+
+                    <button
+                        type="button"
+                        class="big-action-btn big-action-btn--mic"
+                        [class.is-recording]="micState() === MicrophoneState.LISTENING"
+                        (pointerdown)="onMicPressStart($event)"
+                        (pointerup)="onMicPressEnd($event)"
+                        (pointercancel)="onMicPressEnd($event)"
+                        (pointerleave)="onMicPressEnd($event)"
+                    >
+                        <span class="big-action-btn__icon">🎙️</span>
+                        <span class="big-action-btn__text">
+                            @if (micState() === MicrophoneState.LISTENING) {
+                                Escuchando...
+                            } @else if (micState() === MicrophoneState.PROCESSING) {
+                                Verificando...
+                            } @else {
+                                Mantené para hablar
+                            }
+                        </span>
+                    </button>
+
+                    @if (micError()) {
+                        <p class="controller-error">{{ micError() }}</p>
+                    }
+                </div>
+            } @else {
+                <div class="controller-slot">
+                    <span class="turn-badge">NO ES TU TURNO</span>
+
+                    <button
+                        type="button"
+                        class="big-action-btn big-action-btn--hand"
+                        [class.is-raised]="myHandPosition() > 0"
+                        [disabled]="!canRaiseHand()"
+                        (click)="onRaiseHand()"
+                    >
+                        <span class="big-action-btn__icon">✋</span>
+                        <span class="big-action-btn__text">
+                            @if (myHandPosition() > 0) {
+                                Mano levantada #{{ myHandPosition() }}
+                            } @else {
+                                Levantar la mano
+                            }
+                        </span>
+                    </button>
+                </div>
+            }
+        </section>
+    } @else {
+        <section class="lobby-card">
+            <span class="room-pill">FIN DEL JUEGO</span>
+            <h1 class="lobby-title">
+                @if (isWinner()) {
+                    🏆 ¡Ganaste la partida!
+                } @else {
+                    🎬 ¡Gracias por jugar!
+                }
+            </h1>
+            @if (myPlayer()) {
+                <p class="final-score">Tu puntaje: {{ myPlayer()!.points }} pts</p>
+            }
+        </section>
+    }
+</main>

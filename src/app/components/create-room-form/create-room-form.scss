@@ -1,0 +1,105 @@
+.create-room-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: 100%;
+}
+
+.create-room-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.create-room-form__label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #fde68a;
+}
+
+.create-room-form__number {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    border: 2px solid rgba(251, 191, 36, 0.35);
+    background: rgba(12, 14, 24, 0.85);
+    color: #fffbeb;
+    font-size: 1.35rem;
+    font-weight: 800;
+    outline: none;
+
+    &:focus {
+        border-color: #fbbf24;
+        box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+    }
+}
+
+.create-room-form__categories {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+}
+
+.create-room-form__category-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #e2e8f0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+
+    &:hover {
+        border-color: rgba(251, 191, 36, 0.5);
+        background: rgba(251, 191, 36, 0.08);
+    }
+
+    &.is-selected {
+        border-color: #fbbf24;
+        background: rgba(251, 191, 36, 0.18);
+        color: #fffbeb;
+        box-shadow: 0 0 20px rgba(251, 191, 36, 0.22);
+        transform: translateY(-1px);
+    }
+}
+
+.create-room-form__category-icon {
+    font-size: 1.35rem;
+}
+
+.create-room-form__error {
+    color: #fca5a5;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.create-room-form__submit {
+    padding: 1rem 1.5rem;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f59e0b 0%, #dc2626 100%);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35);
+    transition: transform 0.15s ease, opacity 0.2s ease;
+
+    &:hover:not(:disabled) {
+        transform: translateY(-2px);
+    }
+
+    &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+}

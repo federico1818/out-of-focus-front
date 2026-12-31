@@ -1,0 +1,38 @@
+<form class="character-join-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <label class="character-join-form__label" for="nickname-input">
+        Tu apodo
+    </label>
+    <input
+        id="nickname-input"
+        class="character-join-form__input"
+        type="text"
+        formControlName="nickname"
+        placeholder="Ej: Fede"
+        maxlength="20"
+        autocomplete="off"
+    />
+
+    @if (form.controls.nickname.touched && form.controls.nickname.invalid) {
+        <p class="character-join-form__error" role="alert">
+            Ingresá un apodo de entre 2 y 20 caracteres.
+        </p>
+    }
+
+    @if (errorMessage()) {
+        <p class="character-join-form__error" role="alert">
+            {{ errorMessage() }}
+        </p>
+    }
+
+    <button
+        class="character-join-form__submit"
+        type="submit"
+        [disabled]="form.invalid || loading()"
+    >
+        @if (loading()) {
+            Entrando al cine...
+        } @else {
+            ¡Elegir personaje!
+        }
+    </button>
+</form>

@@ -1,3 +1,24 @@
-<main class="join-page">
-    <app-join-form (submitted)="onSubmit($event)" />
+<main class="cinema-home">
+    <div class="cinema-home__backdrop" aria-hidden="true">
+        <img
+            class="cinema-home__image"
+            src="/images/cinema-entrance.jpg"
+            alt="Entrada del cine"
+        />
+        <div class="cinema-home__vignette"></div>
+    </div>
+
+    <section class="cinema-home__overlay" [class.is-visible]="showForm()">
+        <div class="cinema-home__marquee">
+            <span class="cinema-home__badge">🍿 SPECIAL FEATURE</span>
+            <h1 class="cinema-home__title">FUERA DE FOCO</h1>
+            <p class="cinema-home__subtitle">Ingresá el código para entrar a la función</p>
+
+            <app-join-form
+                [loading]="loading()"
+                [errorMessage]="errorMessage()"
+                (submitted)="onSubmit($event)"
+            />
+        </div>
+    </section>
 </main>

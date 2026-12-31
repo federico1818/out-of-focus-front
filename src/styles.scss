@@ -1,1 +1,21 @@
-@import 'styles/reset';
+@use 'styles/reset';
+
+:root {
+    --cinema-bg: #090a12;
+    --cinema-surface: #131626;
+    --cinema-gold: #fbbf24;
+    --cinema-gold-soft: #fde68a;
+    --cinema-red: #dc2626;
+    --cinema-crimson: #7f1d1d;
+    --cinema-text: #f8fafc;
+    --cinema-muted: #94a3b8;
+}
+
+html,
+body {
+    height: 100%;
+    background: var(--cinema-bg);
+    color: var(--cinema-text);
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}

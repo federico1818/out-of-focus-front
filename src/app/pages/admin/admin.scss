@@ -1,8 +1,294 @@
 .admin-page {
+    min-height: 100vh;
+    padding: 2rem 1.5rem;
+    background:
+        radial-gradient(circle at top center, rgba(185, 28, 28, 0.22), transparent 55%),
+        #090a12;
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.admin-login-card {
+    margin: auto;
+    width: min(92vw, 420px);
+    padding: 2.5rem 2rem;
+    border-radius: 24px;
+    background: rgba(19, 22, 38, 0.92);
+    border: 2px solid rgba(251, 191, 36, 0.45);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    text-align: center;
+}
+
+.admin-header {
+    width: min(100%, 1040px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.admin-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: #fbbf24;
+    margin-bottom: 0.35rem;
+}
+
+.admin-title {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #fffbeb;
+}
+
+.google-btn {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 100vh;
-    padding: 1.5rem;
-    box-sizing: border-box;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.95rem 1.25rem;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #111827;
+    font-weight: 800;
+    font-size: 1rem;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: transform 0.15s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+    }
 }
+
+.google-btn__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #ea4335;
+    color: #fff;
+    font-weight: 900;
+}
+
+.admin-error {
+    width: min(100%, 1040px);
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    background: rgba(127, 29, 29, 0.55);
+    border: 1px solid rgba(248, 113, 113, 0.55);
+    color: #fecaca;
+    font-weight: 600;
+}
+
+.admin-card {
+    width: min(100%, 540px);
+    padding: 1.75rem;
+    border-radius: 20px;
+    background: rgba(19, 22, 38, 0.92);
+    border: 1px solid rgba(251, 191, 36, 0.25);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.admin-card__title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #fde68a;
+}
+
+.admin-grid {
+    width: min(100%, 1040px);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.25rem;
+
+    .admin-card {
+        width: 100%;
+    }
+}
+
+.admin-card--players {
+    grid-column: 1 / -1;
+}
+
+.admin-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fde68a;
+}
+
+.room-code-row {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.room-code {
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: 0.22em;
+    color: #fbbf24;
+}
+
+.room-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    color: #cbd5e1;
+    font-size: 0.95rem;
+}
+
+.room-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.btn {
+    padding: 0.72rem 1.15rem;
+    border-radius: 12px;
+    border: none;
+    font-weight: 800;
+    font-size: 0.92rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+}
+
+.btn--gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #111827; }
+.btn--green { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
+.btn--amber { background: #d97706; color: #fff; }
+.btn--red { background: #dc2626; color: #fff; }
+.btn--ghost { background: rgba(255, 255, 255, 0.08); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.16); }
+
+.turn-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.timer-pill {
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.18);
+    border: 1px solid #fbbf24;
+    color: #fde68a;
+    font-weight: 900;
+}
+
+.answer-box {
+    padding: 1rem;
+    border-radius: 14px;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.answer-box__title {
+    font-size: 1.45rem;
+    color: #86efac;
+}
+
+.turn-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    color: #cbd5e1;
+}
+
+.empty-msg {
+    color: #94a3b8;
+}
+
+.players-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.player-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+
+    &.is-active {
+        border-color: #fbbf24;
+        background: rgba(251, 191, 36, 0.12);
+    }
+}
+
+.player-row__info {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 1.05rem;
+}
+
+.score-pill {
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    font-weight: 800;
+    font-size: 0.85rem;
+}
+
+.hand-tag {
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.2);
+    color: #fde68a;
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.player-row__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.mini-btn {
+    padding: 0.42rem 0.7rem;
+    border-radius: 9px;
+    border: none;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.mini-btn--win { background: #16a34a; color: #fff; }
+.mini-btn--partial { background: #d97706; color: #fff; }
+.mini-btn--plus { background: #2563eb; color: #fff; }
+.mini-btn--minus { background: #dc2626; color: #fff; }

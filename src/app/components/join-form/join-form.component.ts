@@ -1,4 +1,4 @@
-import { Component, output } from '@angular/core'
+import { Component, input, output } from '@angular/core'
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 
 @Component({
@@ -7,8 +7,9 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
     styleUrl: './join-form.scss',
     templateUrl: './join-form.component.html',
 })
-
 export class JoinFormComponent {
+    public readonly errorMessage = input<string | null>(null)
+    public readonly loading = input<boolean>(false)
     public readonly submitted = output<string>()
 
     protected readonly form = new FormGroup({
@@ -23,12 +24,20 @@ export class JoinFormComponent {
         }),
     })
 
+    protected onInput(event: Event): void {
+        const inputEl = event.target as HTMLInputElement
+        const cleaned = inputEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8)
+        if (cleaned !== this.form.controls.code.value) {
+            this.form.controls.code.setValue(cleaned)
+        }
+    }
+
     protected onSubmit(): void {
-        if (this.form.invalid) {
+        if (this.form.invalid || this.loading()) {
             this.form.markAllAsTouched()
             return
         }
 
-        this.submitted.emit(this.form.controls.code.value)
+        this.submitted.emit(this.form.controls.code.value.trim().toUpperCase())
     }
 }

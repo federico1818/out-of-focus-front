@@ -1,9 +1,194 @@
-@if (isAdmin()) {
-    <button type="button" (click)="createRoom()">
-        Crear sala
-    </button>
-} @else if (url()) {
-    <a [href]="url()">
-        Iniciar sesión
-    </a>
-}
+<main class="admin-page">
+    @if (!isAdmin()) {
+        <section class="admin-login-card">
+            <span class="admin-badge">🎬 PANEL DE ADMINISTRADOR</span>
+            <h1 class="admin-title">Fuera de Foco</h1>
+
+            @if (authError()) {
+                <p class="admin-error" role="alert">{{ authError() }}</p>
+            }
+
+            @if (url()) {
+                <a class="google-btn" [href]="url()">
+                    <span class="google-btn__icon">G</span>
+                    <span>Iniciar sesión con Google</span>
+                </a>
+            }
+        </section>
+    } @else {
+        <header class="admin-header">
+            <div>
+                <span class="admin-badge">🎬 ADMINISTRADOR</span>
+                <h1 class="admin-title">Control de Sala</h1>
+            </div>
+        </header>
+
+        @if (actionError()) {
+            <p class="admin-error" role="alert">{{ actionError() }}</p>
+        }
+
+        @if (!room()) {
+            <section class="admin-card">
+                <h2 class="admin-card__title">Nueva sala de juego</h2>
+                <app-create-room-form
+                    [loading]="loading()"
+                    (submitted)="createRoom($event)"
+                />
+            </section>
+        } @else {
+            <section class="admin-grid">
+                <div class="admin-card admin-card--code">
+                    <span class="admin-label">Código de sala</span>
+                    <div class="room-code-row">
+                        <strong class="room-code">{{ room()!.code }}</strong>
+                        <button type="button" class="btn btn--ghost" (click)="copyRoomCode()">
+                            {{ copied() ? '¡Copiado!' : 'Copiar' }}
+                        </button>
+                    </div>
+
+                    <div class="room-meta">
+                        <span>Categoría: <strong>{{ categoryLabel() }}</strong></span>
+                        <span>Rondas: <strong>{{ room()!.rounds }}</strong></span>
+                        <span>Estado: <strong>{{ room()!.status }}</strong></span>
+                    </div>
+
+                    <div class="room-actions">
+                        <a
+                            class="btn btn--gold"
+                            [href]="screenUrl()"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            📺 Abrir pantalla de cine
+                        </a>
+
+                        @if (room()!.status === GameStatus.WAITING) {
+                            <button
+                                type="button"
+                                class="btn btn--green"
+                                [disabled]="room()!.players.length === 0"
+                                (click)="startGame()"
+                            >
+                                ▶ Comenzar juego
+                            </button>
+                        }
+
+                        @if (room()!.status === GameStatus.PLAYING) {
+                            <button type="button" class="btn btn--amber" (click)="endGame()">
+                                🏁 Finalizar juego
+                            </button>
+                        }
+
+                        <button type="button" class="btn btn--red" (click)="deleteRoom()">
+                            🗑 Borrar sala
+                        </button>
+                    </div>
+                </div>
+
+                @if (room()!.status === GameStatus.PLAYING && room()!.turn) {
+                    <div class="admin-card admin-card--turn">
+                        <div class="turn-header">
+                            <h2>Turno actual — Ronda {{ room()!.turn!.roundNumber }}/{{ room()!.rounds }}</h2>
+                            <span class="timer-pill">⏱ {{ room()!.turn!.remainingSeconds }}s</span>
+                        </div>
+
+                        @if (room()!.turn!.revealedTitle) {
+                            <div class="answer-box">
+                                <span class="admin-label">Respuesta revelada</span>
+                                <strong class="answer-box__title">{{ room()!.turn!.revealedTitle }}</strong>
+                            </div>
+                        }
+
+                        <div class="turn-info">
+                            <p>Jugador activo: <strong>{{ activePlayerName() }}</strong></p>
+                            <p>Fase: <strong>{{ room()!.turn!.phase }}</strong></p>
+                            <p>Voz detectada: <em>"{{ room()!.turn!.currentTranscript || '...' }}"</em></p>
+                        </div>
+
+                        <button type="button" class="btn btn--ghost" (click)="skipTurn()">
+                            ⏭ Saltar turno
+                        </button>
+                    </div>
+                }
+
+                <div class="admin-card admin-card--players">
+                    <h2>Jugadores conectados ({{ room()!.players.length }})</h2>
+
+                    @if (room()!.players.length === 0) {
+                        <p class="empty-msg">Esperando que los jugadores ingresen con el código...</p>
+                    } @else {
+                        <ul class="players-list">
+                            @for (player of room()!.players; track player.id) {
+                                <li
+                                    class="player-row"
+                                    [class.is-active]="room()!.turn?.activePlayerId === player.id"
+                                >
+                                    <div class="player-row__info">
+                                        <strong>{{ player.nickname }}</strong>
+                                        @if (getHandOrder(player.id) > 0) {
+                                            <span class="hand-tag">✋ #{{ getHandOrder(player.id) }}</span>
+                                        }
+                                        <span class="score-pill">{{ player.points }} pts</span>
+                                    </div>
+
+                                    @if (room()!.status === GameStatus.PLAYING) {
+                                        <div class="player-row__controls">
+                                            <button
+                                                type="button"
+                                                class="mini-btn mini-btn--win"
+                                                title="Acierto completo en primeros 40s (+2 pts y cierra turno)"
+                                                (click)="awardScore(player.id, 2, true, false)"
+                                            >
+                                                +2 ✓
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="mini-btn mini-btn--partial"
+                                                title="Acierto parcial en primeros 40s (+1.75 pts y cierra turno)"
+                                                (click)="awardScore(player.id, 1.75, true, false)"
+                                            >
+                                                +1.75 ✓
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="mini-btn mini-btn--win"
+                                                title="Acierto completo en últimos 30s o mano levantada (+1 pt y cierra turno)"
+                                                (click)="awardScore(player.id, 1, true, false)"
+                                            >
+                                                +1 ✓
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="mini-btn mini-btn--partial"
+                                                title="Acierto parcial en últimos 30s o mano levantada (+0.75 pts y cierra turno)"
+                                                (click)="awardScore(player.id, 0.75, true, false)"
+                                            >
+                                                +0.75 ✓
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="mini-btn mini-btn--plus"
+                                                title="Sumar +1 punto manual"
+                                                (click)="awardScore(player.id, 1, false, false)"
+                                            >
+                                                +1
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="mini-btn mini-btn--minus"
+                                                title="Restar 0.5 puntos"
+                                                (click)="awardScore(player.id, -0.5, false, false)"
+                                            >
+                                                -0.5
+                                            </button>
+                                        </div>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </section>
+        }
+    }
+</main>

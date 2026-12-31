@@ -1,0 +1,49 @@
+<form class="create-room-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="create-room-form__field">
+        <label class="create-room-form__label" for="rounds-input">
+            Cantidad de rondas
+        </label>
+        <input
+            id="rounds-input"
+            class="create-room-form__number"
+            type="number"
+            formControlName="rounds"
+            min="1"
+            max="30"
+        />
+        @if (form.controls.rounds.touched && form.controls.rounds.invalid) {
+            <p class="create-room-form__error" role="alert">
+                Elegí entre 1 y 30 rondas.
+            </p>
+        }
+    </div>
+
+    <div class="create-room-form__field">
+        <span class="create-room-form__label">Categoría</span>
+        <div class="create-room-form__categories" role="radiogroup" aria-label="Categoría">
+            @for (cat of categories; track cat.value) {
+                <button
+                    type="button"
+                    class="create-room-form__category-btn"
+                    [class.is-selected]="form.controls.category.value === cat.value"
+                    (click)="selectCategory(cat.value)"
+                >
+                    <span class="create-room-form__category-icon">{{ cat.icon }}</span>
+                    <span>{{ cat.label }}</span>
+                </button>
+            }
+        </div>
+    </div>
+
+    <button
+        class="create-room-form__submit"
+        type="submit"
+        [disabled]="form.invalid || loading()"
+    >
+        @if (loading()) {
+            Creando sala...
+        } @else {
+            Crear sala
+        }
+    </button>
+</form>

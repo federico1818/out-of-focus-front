@@ -1,0 +1,72 @@
+<main class="cinema-stage">
+    <canvas #cinemaCanvas class="cinema-canvas"></canvas>
+
+    @if (errorMessage()) {
+        <div class="cinema-error-overlay">
+            <p>{{ errorMessage() }}</p>
+        </div>
+    }
+
+    @if (room()) {
+        <header class="hud-top">
+            <div class="hud-pill hud-pill--room">
+                <span>🎬 SALA <strong>{{ room()!.code }}</strong></span>
+                <span class="hud-divider">•</span>
+                <span>{{ categoryLabel() }}</span>
+                @if (room()!.turn) {
+                    <span class="hud-divider">•</span>
+                    <span>Ronda {{ room()!.turn!.roundNumber }}/{{ room()!.rounds }}</span>
+                }
+            </div>
+
+            @if (room()!.status === GameStatus.PLAYING && room()!.turn) {
+                <div
+                    class="hud-timer"
+                    [class.is-low-blur]="room()!.turn!.blurLevel === BlurLevel.LOW"
+                    [class.is-urgent]="room()!.turn!.remainingSeconds <= 10"
+                >
+                    <span class="hud-timer__seconds">{{ room()!.turn!.remainingSeconds }}s</span>
+                    <span class="hud-timer__pts">
+                        @if (room()!.turn!.phase === TurnPhase.MAIN_HIGH_BLUR) {
+                            +2 pts
+                        } @else if (room()!.turn!.phase === TurnPhase.MAIN_LOW_BLUR) {
+                            +1 pt
+                        } @else if (room()!.turn!.phase === TurnPhase.STEAL) {
+                            Robo (+1 / -0.5)
+                        } @else {
+                            Revelado
+                        }
+                    </span>
+                </div>
+            }
+        </header>
+
+        @if (room()!.status === GameStatus.WAITING) {
+            <div class="lobby-banner">
+                🍿 Esperando jugadores ({{ room()!.players.length }}) — ¡Tiren pochoclos desde el celular!
+            </div>
+        }
+
+        @if (celebrationBanner()) {
+            <div class="celebration-banner">
+                {{ celebrationBanner() }}
+            </div>
+        }
+
+        @if (room()!.status === GameStatus.PLAYING && liveTranscript()) {
+            <div class="transcript-overlay">
+                <span class="transcript-overlay__speaker">
+                    🎙️ {{ activePlayerNickname() ?? 'Hablando' }}:
+                </span>
+                <span class="transcript-overlay__text">"{{ liveTranscript() }}"</span>
+            </div>
+        }
+
+        @if (room()!.status === GameStatus.FINISHED) {
+            <div class="winner-overlay">
+                <span class="winner-overlay__eyebrow">🏆 GANADOR DE LA FUNCIÓN 🏆</span>
+                <h1 class="winner-overlay__name">{{ winnerNames() }}</h1>
+            </div>
+        }
+    }
+</main>

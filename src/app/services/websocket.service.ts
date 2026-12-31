@@ -7,7 +7,6 @@ import type { SocketResponse } from '../models/socket-response'
 @Injectable({
     providedIn: 'root',
 })
-
 export class WebSocketService implements OnDestroy {
     private socket: Socket | null = null
     private currentNamespace: string | null = null
@@ -43,6 +42,40 @@ export class WebSocketService implements OnDestroy {
         })
     }
 
+    public async waitUntilConnected(timeoutMs: number = 6000): Promise<void> {
+        if (this.socket?.connected) {
+            return
+        }
+
+        const socket = this.socket
+        if (!socket) {
+            throw new Error('WebSocket no inicializado')
+        }
+
+        await new Promise<void>((resolve, reject) => {
+            const timer = setTimeout(() => {
+                socket.off('connect', onConnect)
+                socket.off('connect_error', onError)
+                reject(new Error('Tiempo de espera agotado al conectar'))
+            }, timeoutMs)
+
+            const onConnect = (): void => {
+                clearTimeout(timer)
+                socket.off('connect_error', onError)
+                resolve()
+            }
+
+            const onError = (): void => {
+                clearTimeout(timer)
+                socket.off('connect', onConnect)
+                reject(new Error('Error al conectar con el servidor'))
+            }
+
+            socket.once('connect', onConnect)
+            socket.once('connect_error', onError)
+        })
+    }
+
     public emit(event: string, payload?: unknown): void {
         if (!this.socket?.connected) {
             return
@@ -52,6 +85,10 @@ export class WebSocketService implements OnDestroy {
     }
 
     public async request<TData>(event: string, payload?: unknown): Promise<TData> {
+        if (!this.socket?.connected) {
+            await this.waitUntilConnected()
+        }
+
         if (!this.socket?.connected) {
             throw new Error('WebSocket is not connected')
         }
