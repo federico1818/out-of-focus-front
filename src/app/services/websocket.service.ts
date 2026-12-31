@@ -2,24 +2,29 @@ import { Injectable, OnDestroy, signal } from '@angular/core'
 import { io, type Socket } from 'socket.io-client'
 import { environment } from '../../environments/environment'
 import { ConnectionState } from '../models/connection-state'
+import type { SocketResponse } from '../models/socket-response'
 
 @Injectable({
     providedIn: 'root',
 })
+
 export class WebSocketService implements OnDestroy {
     private socket: Socket | null = null
+    private currentNamespace: string | null = null
     private readonly connectionState = signal<ConnectionState>(ConnectionState.DISCONNECTED)
 
     public readonly state = this.connectionState.asReadonly()
 
-    public connect(url: string = environment.apiUrl, path: string = environment.wsPath): void {
-        if (this.socket?.connected || this.socket?.active) {
+    public connect(namespace = '', path: string = environment.wsPath): void {
+        if (this.isAlreadyUsingNamespace(namespace)) {
             return
         }
 
+        this.disconnect()
+        this.currentNamespace = namespace
         this.connectionState.set(ConnectionState.CONNECTING)
 
-        const socket = io(url, {
+        const socket = io(`${environment.apiUrl}${namespace}`, {
             path,
             withCredentials: true,
         })
@@ -46,6 +51,24 @@ export class WebSocketService implements OnDestroy {
         this.socket.emit(event, payload)
     }
 
+    public async request<TData>(event: string, payload?: unknown): Promise<TData> {
+        if (!this.socket?.connected) {
+            throw new Error('WebSocket is not connected')
+        }
+
+        const response = (
+            payload === undefined
+                ? await this.socket.emitWithAck(event)
+                : await this.socket.emitWithAck(event, payload)
+        ) as SocketResponse<TData>
+
+        if (!response.ok) {
+            throw new Error(response.error)
+        }
+
+        return response.data
+    }
+
     public on<T = unknown>(event: string, handler: (data: T) => void): void {
         this.socket?.on(event, handler)
     }
@@ -69,10 +92,16 @@ export class WebSocketService implements OnDestroy {
 
         this.socket.disconnect()
         this.socket = null
+        this.currentNamespace = null
         this.connectionState.set(ConnectionState.DISCONNECTED)
     }
 
     public ngOnDestroy(): void {
         this.disconnect()
+    }
+
+    private isAlreadyUsingNamespace(namespace: string): boolean {
+        const isOpenOrConnecting = Boolean(this.socket?.connected || this.socket?.active)
+        return isOpenOrConnecting && this.currentNamespace === namespace
     }
 }

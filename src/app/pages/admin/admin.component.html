@@ -1,4 +1,8 @@
-@if (url()) {
+@if (isAdmin()) {
+    <button type="button" (click)="createRoom()">
+        Crear sala
+    </button>
+} @else if (url()) {
     <a [href]="url()">
         Iniciar sesión
     </a>
